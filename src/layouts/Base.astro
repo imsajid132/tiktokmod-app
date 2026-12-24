@@ -18,6 +18,8 @@ interface Props {
 }
 
 const { lang, page, title, description, schema = [], noindex = false } = Astro.props;
+
+const GA_ID = 'G-7G3FDMYRKH';
 const ui = t(lang).ui;
 
 const site = Astro.site ?? new URL('https://tiktokmod.app');
@@ -68,6 +70,18 @@ const alternates = LOCALES.map((l) => ({
     {schema.map((block) => (
       <script type="application/ld+json" set:html={JSON.stringify(block)} />
     ))}
+
+    {/* Google Analytics — единственный сторонний скрипт на сайте.
+        is:inline, иначе Astro попытается собрать его как модуль.
+        async, чтобы он не задерживал отрисовку: статистика не стоит
+        того, чтобы страница открывалась медленнее. */}
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
+    <script is:inline set:html={`
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', '${GA_ID}');
+    `}></script>
   </head>
 
   <body>
