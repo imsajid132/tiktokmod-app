@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tiktokmod-app",
+  "compatibility_date": "2026-12-24",
+
+  // Статика без кода: Worker отдаёт готовые файлы из dist.
+  "assets": {
+    "directory": "./dist",
+
+    // Сайт собран в папки (/faq/index.html), а ссылки идут со слешем.
+    // auto-trailing-slash отдаёт /faq/ и чинит /faq одним редиректом.
+    "html_handling": "auto-trailing-slash",
+
+    // Свой 404 вместо пустой страницы Cloudflare.
+    "not_found_handling": "404-page"
+  }
+}
