@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import DownloadCard from '../DownloadCard.astro';
+import Hero from '../Hero.astro';
+import PanelHead from '../PanelHead.astro';
+import FeatureGrid from '../FeatureGrid.astro';
+import ModChangelog from '../ModChangelog.astro';
+import InstallSteps from '../InstallSteps.astro';
+import VersionTable from '../VersionTable.astro';
+import CompareTable from '../CompareTable.astro';
+import SameAsOfficial from '../SameAsOfficial.astro';
+import VtProof from '../VtProof.astro';
+import FaqList from '../FaqList.astro';
+import Screenshots from '../Screenshots.astro';
+import VpnFlow from '../infographics/VpnFlow.astro';
+import HashCheck from '../infographics/HashCheck.astro';
+import release from '../../data/release.json';
+import { t } from '../../content/index.ts';
+import { ROUTES, longDate, monthYear } from '../../i18n/config.ts';
+import type { Locale } from '../../i18n/config.ts';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const d = t(lang);
+const ui = d.ui;
+const p = d.pages.home;
+
+const v = release.version;
+const mb = lang === 'ru' ? 'Мб' : 'MB';
+
+const title = p.title(v, monthYear(release.updated, lang));
+const description = p.description(v);
+
+/* Facts, once, in the hero. The article below never restates them. */
+const specRows: Array<[string, string]> = [
+  [ui.spec.version, v],
+  [ui.spec.size, `${release.size_mb} ${mb}`],
+  [ui.spec.updated, longDate(release.updated, lang)],
+  [ui.spec.released, longDate(release.released, lang)],
+  [ui.spec.android, `${release.android_min} ${ui.specVal.andUp}`],
+  [ui.spec.language, ui.specVal.language],
+  [ui.spec.price, ui.specVal.price],
+  [ui.spec.developer, 'TikTok Pte. Ltd.'],
+  [ui.spec.format, ui.specVal.format],
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${ui.brandA} ${ui.brandB} ${v}`,
+    operatingSystem: 'Android',
+    applicationCategory: 'SocialNetworkingApplication',
+    softwareVersion: v,
+    fileSize: `${release.size_mb} MB`,
+    datePublished: release.released,
+    dateModified: release.updated,
+    inLanguage: lang,
+    url: new URL(ROUTES.home[lang], Astro.site ?? 'https://tiktokmod.app').href,
+    downloadUrl: release.file,
+    installUrl: release.file,
+    softwareRequirements: `Android ${release.android_min}+`,
+    processorRequirements: release.abi,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<Base lang={lang} page="home" title={title} description={description} schema={schema}>
+  <div class="wrap">
+
+    <!-- ===== Hero: icon, facts, button. Everything checkable. ========= -->
+    <Hero
+      lang={lang}
+      h1={p.h1(v)}
+      leadHtml={p.heroLead(v, release.size_mb, release.android_min)}
+      dateline={ui.dateline(longDate(release.updated, lang))}
+      androidMin={release.android_min}
+      sizeMb={release.size_mb}
+      version={v}
+      updated={release.updated}
+      vtChecked={release.vt_checked}
+    >
+      <DownloadCard
+        lang={lang}
+        label={ui.btn.download(release.size_mb)}
+        href={release.file}
+        sha256={release.sha256}
+        virustotal={release.virustotal}
+        vtChecked={release.vt_checked}
+        rows={specRows}
+        wide
+        secondary={{ label: ui.hero.allVersions, href: '#versions' }}
+      />
+    </Hero>
+
+    <section>
+      <h2><span class="h2-rule">{p.what.h2}</span></h2>
+      <p class="lead">{p.what.p}</p>
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.whatsNew.h2(v)}</span></h2>
+      <p class="lead">{p.whatsNew.p1}</p>
+      <ul class="bullets">
+        {release.whats_new[lang].map((line) => <li>{line}</li>)}
+      </ul>
+      <p class="lead">{p.whatsNew.p2}</p>
+    </section>
+
+    <section class="panel">
+      <PanelHead text={p.features.h2} lang={lang} />
+      <p class="lead">{p.features.p}</p>
+      <FeatureGrid lang={lang} />
+      <ModChangelog lang={lang} />
+    </section>
+
+    <section class="panel">
+      <PanelHead text={p.diff.h2} lang={lang} />
+      <p class="lead">{p.diff.p}</p>
+      <CompareTable heads={p.diff.heads} rows={p.diff.rows} />
+
+      <h2 class="same-h2"><span class="h2-rule">{p.same.h2}</span></h2>
+      <p class="lead">{p.same.p}</p>
+      <SameAsOfficial lang={lang} />
+    </section>
+
+    <section class="panel">
+      <PanelHead text={p.shots.h2} lang={lang} />
+      <p class="lead">{p.shots.p}</p>
+      <Screenshots lang={lang} />
+    </section>
+
+    <section class="panel">
+      <PanelHead text={p.install.h2} lang={lang} />
+      <p class="lead">{p.install.p}</p>
+      <InstallSteps steps={p.install.steps} layout="row" />
+      <p class="lead panel__foot">{p.install.after}</p>
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.update.h2}</span></h2>
+      <p class="lead">{p.update.p1}</p>
+      <p class="lead" set:html={p.update.p2(ROUTES.update[lang])} />
+    </section>
+
+    <section id="versions" class="panel">
+      <PanelHead text={p.versions.h2} lang={lang} />
+      <p class="lead">{p.versions.p}</p>
+      <VersionTable lang={lang} />
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.vpn.h2}</span></h2>
+      <p class="lead">{p.vpn.p}</p>
+      <VpnFlow lang={lang} />
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.safe.h2}</span></h2>
+      <p class="lead">{p.safe.p1}</p>
+      <HashCheck lang={lang} />
+      <p class="lead">{p.safe.p2}</p>
+
+      <VtProof lang={lang} />
+    </section>
+
+    <section class="panel">
+      <PanelHead text={p.faq.h2} lang={lang} />
+      <FaqList items={d.faq.home} />
+      <p class="lead" style="margin-top:14px" set:html={p.faq.after(ROUTES.faq[lang])} />
+    </section>
+
+  </div>
+</Base>
+
+<style>
+  /* Второй H2 внутри панели «Чем мод отличается»: таблица кончилась,
+     начинается обратная тема — что мод НЕ меняет. */
+  .same-h2 { margin: 34px 0 0; }
+
+</style>

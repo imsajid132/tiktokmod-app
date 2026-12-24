@@ -1,0 +1,146 @@
+---
+import { t } from '../content/index.ts';
+import { ROUTES, NAV_ORDER, LOCALES, LOCALE_NAMES } from '../i18n/config.ts';
+import type { Locale, PageKey } from '../i18n/config.ts';
+
+interface Props {
+  lang: Locale;
+  page: PageKey;
+}
+
+const { lang, page } = Astro.props;
+const ui = t(lang).ui;
+
+/* A switch that shows both codes costs about 56px of a 343px phone header,
+   and the Russian nav labels need that room. So the header carries one pill
+   — the language you are not reading — and the footer carries neither. */
+const other = LOCALES.find((l) => l !== lang)!;
+---
+
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="brand" href={ROUTES.home[lang]} aria-label={`${ui.brandA} ${ui.brandB}`}>
+      <!-- public/app-icon.svg — настоящий логотип, его же мы ставим в шапке,
+           подвале, в первом экране и во вкладке браузера. -->
+      <img class="brand__mark" src="/app-icon.svg" width="30" height="30" alt="" aria-hidden="true" />
+      <span class="brand__txt">{ui.brandA}&nbsp;<span class="brand__mod">{ui.brandB}</span></span>
+    </a>
+
+    <div class="hdr__right">
+      <nav class="nav" aria-label={lang === 'ru' ? 'Разделы сайта' : 'Site sections'}>
+        {NAV_ORDER.filter((k) => k !== 'home').map((key) => (
+          <a
+            class:list={['nav__a', { 'is-here': key === page }]}
+            href={ROUTES[key][lang]}
+          >{ui.nav[key]}</a>
+        ))}
+      </nav>
+
+      <!-- Same page, other language: the slugs differ, so the pair comes
+           from ROUTES rather than from a prefix swap. -->
+      <a
+        class="lang"
+        href={ROUTES[page][other]}
+        hreflang={other}
+        title={ui.langSwitch}
+        aria-label={`${ui.langSwitch}: ${LOCALE_NAMES[other]}`}
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>
+        </svg>
+        {LOCALE_NAMES[other]}
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(10, 10, 11, 0.86);
+    backdrop-filter: saturate(140%) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hdr__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 56px;
+  }
+
+  .hdr__right { display: flex; align-items: center; gap: 8px; }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand__mark { flex: 0 0 auto; }
+
+  /* The app's identity is one glyph printed twice, a cyan copy and a red copy
+     slipped out from under a white one. Here that trick is applied to the
+     word, which is ours, instead of to their mark, which is not. */
+  .brand__mod {
+    color: #fff;
+    text-shadow: 1.5px 0 0 var(--red), -1.5px 0 0 var(--cyan);
+  }
+
+  .nav { display: flex; gap: 2px; }
+
+  .nav__a {
+    padding: 7px 10px;
+    border-radius: 999px;
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .nav__a:hover { color: #fff; background: var(--surface-2); }
+  .nav__a.is-here { color: #fff; background: var(--surface-2); }
+
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 2px;
+    padding: 5px 10px 5px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .lang:hover { color: #06100f; background: var(--cyan); border-color: var(--cyan); }
+  .lang svg { flex: 0 0 auto; opacity: .75; }
+
+  /* Four nav items, a language switch and the wordmark have to fit a 360px
+     phone, so everything gives ground before anything is allowed to clip. */
+  @media (max-width: 560px) {
+    .hdr__in { gap: 6px; }
+    .brand { gap: 7px; font-size: 15px; }
+    .brand__mark { width: 25px; height: 25px; }
+    .nav__a { padding: 6px 6px; font-size: 13.5px; }
+    .lang { padding: 5px 8px 5px 6px; font-size: 11.5px; gap: 4px; }
+  }
+  @media (max-width: 400px) {
+    .brand__txt { font-size: 13.5px; }
+    .nav__a { padding: 6px 4px; font-size: 12.5px; }
+    .lang { padding: 4px 7px 4px 5px; font-size: 11px; }
+    .lang svg { display: none; }
+  }
+</style>

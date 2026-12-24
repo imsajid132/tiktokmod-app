@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 596" width="620" height="596" role="img" aria-label="Three steps to check a file by its hash">
+<title>Three steps to check a file by its hash</title>
+<rect width="620" height="684" rx="18" fill="#101013"/>
+<rect x="32" y="36" width="556" height="150" rx="14" fill="#17171a" stroke="#2a2a32" stroke-width="1.5"/>
+<g transform="translate(90.6 77.4) scale(0.84)" fill="none"><path d="M20 10h20l12 12v44a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z" fill="#17171a" stroke="#3a3a44" stroke-width="2"/>
+  <path d="M40 10v12h12" stroke="#3a3a44" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <path d="M34 34v16m0 0 6-6m-6 6-6-6" stroke="#25f4ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect x="24" y="57" width="20" height="4" rx="2" fill="#303039"/></g>
+<circle cx="62" cy="64" r="14" fill="rgba(254,44,85,.14)"/><text x="62" y="69" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" font-weight="700" fill="#ff4d6f">1</text>
+<text x="192" y="104" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="700" fill="#f1f1f5">You downloaded the APK</text>
+<text x="192" y="140" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#9b9ba7">The file sits in Downloads</text>
+<path d="M310 192v18m0 0-6-6m6 6 6-6" stroke="#25f4ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="32" y="216" width="556" height="150" rx="14" fill="#17171a" stroke="#2a2a32" stroke-width="1.5"/>
+<g transform="translate(90.6 257.4) scale(0.84)" fill="none"><rect x="9" y="22" width="52" height="36" rx="8" fill="#232329" stroke="#3a3a44" stroke-width="2"/>
+  <path d="M18 34h10M18 42h16M18 50h7" stroke="#25f4ee" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M40 34h12M42 50h10" stroke="#34343c" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M40 42h6" stroke="#fe2c55" stroke-width="2.6" stroke-linecap="round"/></g>
+<circle cx="62" cy="244" r="14" fill="rgba(254,44,85,.14)"/><text x="62" y="249" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" font-weight="700" fill="#ff4d6f">2</text>
+<text x="192" y="284" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="700" fill="#f1f1f5">You hash it</text>
+<text x="192" y="320" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#9b9ba7">A file manager or one command</text>
+<path d="M310 372v18m0 0-6-6m6 6 6-6" stroke="#25f4ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="32" y="396" width="556" height="150" rx="14" fill="#17171a" stroke="#2a2a32" stroke-width="1.5"/>
+<g transform="translate(90.6 437.4) scale(0.84)" fill="none"><rect x="8" y="26" width="24" height="12" rx="4" fill="#17171a" stroke="#25f4ee" stroke-width="2"/>
+  <rect x="38" y="26" width="24" height="12" rx="4" fill="#17171a" stroke="#25f4ee" stroke-width="2"/>
+  <path d="M32 32h6" stroke="#25f4ee" stroke-width="2.4"/>
+  <circle cx="35" cy="56" r="12" fill="none" stroke="#25f4ee" stroke-width="2.4"/>
+  <path d="m29.5 56 4 4 7-7.5" stroke="#25f4ee" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<circle cx="62" cy="424" r="14" fill="rgba(254,44,85,.14)"/><text x="62" y="429" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" font-weight="700" fill="#ff4d6f">3</text>
+<text x="192" y="464" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="700" fill="#f1f1f5">You compare</text>
+<text x="192" y="500" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#9b9ba7">A match means the file is ours</text>
+<text x="192" y="527" text-anchor="middle" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#6f6f7c">No match: download it again</text>
+<rect x="31" y="578" width="557" height="74" rx="37" fill="rgba(254,44,85,.11)" stroke="rgba(254,44,85,.34)" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import release from '../data/release.json';
+import { t } from '../content/index.ts';
+import { ROUTES } from '../i18n/config.ts';
+
+/* One 404 for the whole site, in the default language: a static host serves
+   the same file whichever path missed. */
+const ui = t('ru').ui;
+const en = t('en').ui;
+---
+
+<Base
+  lang="ru"
+  page="home"
+  title={ui.notFound.title}
+  description={ui.notFound.description}
+  noindex={true}
+>
+  <div class="wrap" style="margin-top:40px">
+    <h1>{ui.notFound.h1}</h1>
+    <p class="lead">{ui.notFound.p}</p>
+    <a class="btn" href={ROUTES.home.ru}>{ui.notFound.btn(release.version)}</a>
+    <p class="lead" style="margin-top:22px">{en.notFound.p}</p>
+    <a class="btn btn--ghost" href={ROUTES.home.en}>{en.notFound.btn(release.version)}</a>
+  </div>
+</Base>

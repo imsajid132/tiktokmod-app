@@ -1,0 +1,235 @@
+---
+/* The first screen. Shape borrowed from the catalogue sites that rank for
+   this query — icon, platform badge, headline, bolded facts, a stat row,
+   then the button — but every number here is one we can show the source of.
+   Their "4.9 / 120K reviews" and "1.9M downloads" we leave to them. */
+import { t } from '../content/index.ts';
+import { ROUTES, longDate, tinyDate } from '../i18n/config.ts';
+import type { Locale } from '../i18n/config.ts';
+
+interface Props {
+  lang: Locale;
+  h1: string;
+  /** Lead paragraphs, each with <strong> around the facts. */
+  leadHtml: string[];
+  dateline: string;
+  androidMin: string;
+  sizeMb: number;
+  version: string;
+  updated: string;
+  vtChecked: string;
+  /** Cloud pages carry a badge instead of the iPhone note. */
+  variant?: 'home' | 'cloud';
+}
+
+const {
+  lang, h1, leadHtml, dateline, androidMin,
+  sizeMb, version, updated, vtChecked, variant = 'home',
+} = Astro.props;
+
+const d = t(lang);
+const h = d.ui.hero;
+const mb = lang === 'ru' ? 'Мб' : 'MB';
+---
+
+<section class="hero" aria-labelledby="h1">
+  <div class="hero__grid">
+
+    <div class="hero__art">
+      <!-- public/app-icon.svg — the app's own mark, supplied by the owner. -->
+      <img src="/app-icon.svg" width="180" height="180" alt={h.iconAlt} />
+    </div>
+
+    <div class="hero__head">
+      <p class="dateline">{dateline}</p>
+      <h1 id="h1">{h1}</h1>
+    </div>
+
+    <div class="hero__main">
+      <ul class="plat">
+        <li class="plat__i is-on">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>
+          </svg>
+          {h.androidBadge(androidMin)}
+        </li>
+        {variant === 'home' ? (
+          <li class="plat__i">
+            <a href={ROUTES.faq[lang]} title={h.iosTitle}>{h.iosBadge}</a>
+          </li>
+        ) : (
+          <li class="plat__i plat__i--cyan">{h.cloudBuild}</li>
+        )}
+      </ul>
+
+      {leadHtml.map((para) => <p class="hero__lead" set:html={para} />)}
+
+      <ul class="stats">
+        <li class="stat">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none"
+               stroke="#25f4ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7.5 3v5.5c0 4.4-3.1 8.2-7.5 9.5-4.4-1.3-7.5-5.1-7.5-9.5V6z"/>
+            <path d="m8.8 12 2.3 2.3 4.1-4.6"/>
+          </svg>
+          <b>{h.statVt}</b>
+          <span>{h.statVtL(tinyDate(vtChecked, lang))}</span>
+        </li>
+        <li class="stat">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none"
+               stroke="#fe2c55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.5v11m0 0 4-4m-4 4-4-4M4.5 17v2.5h15V17"/>
+          </svg>
+          <b>{sizeMb} {mb}</b>
+          <span>{h.statSizeL}</span>
+        </li>
+        <li class="stat">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none"
+               stroke="#25f4ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4h-4"/>
+          </svg>
+          <b>{version}</b>
+          <span>{h.statVerL(tinyDate(updated, lang))}</span>
+        </li>
+      </ul>
+
+      <slot />
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .hero { margin-top: 20px; }
+
+  /* Phone: the icon sits beside the title, the way a store banner sets it.
+     Everything else runs full width underneath. */
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    grid-template-areas:
+      "art  head"
+      "main main";
+    column-gap: 14px;
+    row-gap: 16px;
+    align-items: center;
+  }
+
+  .hero__art { grid-area: art; display: flex; justify-content: center; }
+  .hero__head { grid-area: head; min-width: 0; }
+  .hero__main { grid-area: main; }
+
+  .hero__head .dateline { margin-bottom: 4px; }
+  .hero__head h1 { margin: 0; }
+  .hero__art img {
+    width: 74px;
+    height: 74px;
+    border-radius: 17px;
+    /* No coloured halo. An app icon on a store listing sits flat. */
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .07);
+  }
+
+  .plat { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+  .plat__i {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text-mid);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .plat__i.is-on { border-color: rgba(37, 244, 238, .5); color: var(--cyan); }
+  .plat__i--cyan { border-color: rgba(37, 244, 238, .5); color: var(--cyan); }
+  .plat__i a { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+  .plat__i a:hover { color: #fff; }
+
+  .hero__lead {
+    margin: 0 0 12px;
+    color: var(--text-mid);
+    font-size: 16.5px;
+    line-height: 1.62;
+  }
+  .hero__lead:last-of-type { margin-bottom: 18px; }
+  .hero__lead :global(strong) { color: var(--text); font-weight: 700; }
+
+  /* One strip of facts, divided by hairlines — the way a store listing
+     prints them, not three floating bubbles. */
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 18px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--surface);
+    list-style: none;
+    overflow: hidden;
+  }
+  .stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1 1 auto;
+    padding: 11px 16px;
+    border-left: 1px solid var(--line);
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .stat:first-child { border-left: 0; }
+  .stat > svg { flex: 0 0 auto; }
+  .stat b { color: var(--text); font-weight: 800; }
+  .stat span { color: var(--text-faint); }
+
+  @media (max-width: 560px) {
+    .stat { flex: 1 0 100%; border-left: 0; border-top: 1px solid var(--line); padding: 10px 14px; }
+    .stat:first-child { border-top: 0; }
+  }
+
+  /* Two columns once there is room: icon left, everything else right. */
+  @media (min-width: 720px) {
+    .hero { margin-top: 30px; }
+    .hero__grid {
+      grid-template-columns: 180px minmax(0, 1fr);
+      grid-template-areas:
+        "art head"
+        "art main";
+      column-gap: 30px;
+      row-gap: 14px;
+      align-items: start;
+    }
+    /* На широком экране иконка едет вниз вместе с первым экраном: пока
+       читаешь характеристики и таблицу, она остаётся на виду, а у нижнего
+       края героя останавливается сама — её держит своя же ячейка сетки.
+       72px — высота липкой шапки плюс воздух. */
+    .hero__art {
+      justify-content: flex-start;
+      position: sticky;
+      top: 72px;
+      align-self: start;
+    }
+    .hero__art img { width: 180px; height: 180px; border-radius: 38px; }
+
+    /* Кому анимация мешает — оставляем иконку на месте. */
+    @media (prefers-reduced-motion: reduce) {
+      .hero__art { position: static; }
+    }
+    .hero__head .dateline { margin-bottom: 6px; }
+    .hero__lead { font-size: 17px; }
+  }
+
+  /* Past this width the icon column would leave the card stranded, so the
+     hero's own content takes the full right-hand column. */
+  @media (min-width: 1000px) {
+    .hero__grid { grid-template-columns: 200px minmax(0, 1fr); column-gap: 38px; }
+  }
+
+  @media (max-width: 380px) {
+    .hero__grid { grid-template-columns: 62px minmax(0, 1fr); column-gap: 12px; }
+    .hero__art img { width: 62px; height: 62px; border-radius: 15px; }
+    .stat { padding: 7px 11px 7px 9px; font-size: 12.5px; gap: 6px; }
+    .hero__lead { font-size: 15.5px; }
+  }
+</style>

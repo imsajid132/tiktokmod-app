@@ -1,0 +1,20 @@
+---
+/* A panel's heading, with the brand phrase picked out in the app's red —
+   the way the catalogue sites set theirs. The phrase is found rather than
+   marked up in the dictionary, so the copy files stay plain text. */
+import type { Locale } from '../i18n/config.ts';
+
+interface Props { text: string; lang: Locale }
+const { text, lang } = Astro.props;
+
+const BRAND: Record<Locale, RegExp> = {
+  ru: /(Тик\s*Ток\s*Мод(?:а|е|ом|у)?)/i,
+  en: /(TikTok\s*Mod)/i,
+};
+
+const parts = text.split(BRAND[lang]);
+---
+
+<h2>
+  {parts.map((part, i) => (i % 2 === 1 ? <span class="kw">{part}</span> : part))}
+</h2>

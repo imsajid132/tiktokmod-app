@@ -1,0 +1,191 @@
+---
+import { t } from '../content/index.ts';
+import { longDate } from '../i18n/config.ts';
+import type { Locale } from '../i18n/config.ts';
+
+interface Props {
+  lang: Locale;
+  /** Text on the pill button. */
+  label: string;
+  href: string;
+  sha256: string;
+  virustotal?: string;
+  vtChecked: string;
+  /** Every fact the page states, label → value. */
+  rows: Array<[string, string]>;
+  /** Optional second button, e.g. the jump to the version table. */
+  secondary?: { label: string; href: string };
+  /** In the hero the card fills its column instead of sitting capped. */
+  wide?: boolean;
+}
+
+const { lang, label, href, sha256, virustotal = '', vtChecked, rows, secondary, wide = false } = Astro.props;
+const ui = t(lang).ui;
+---
+
+<div class:list={['dl', wide && 'dl--wide']}>
+  <div class="dl__cta">
+  <a class="btn" href={href} download>
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"
+         fill="none" stroke="currentColor" stroke-width="2.4"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </svg>
+    {label}
+  </a>
+  {secondary && <a class="btn btn--ghost dl__alt" href={secondary.href}>{secondary.label}</a>}
+  </div>
+
+  <p class="dl__vt">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"
+         fill="none" stroke="currentColor" stroke-width="3"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="m4 12.5 5 5L20 6.5"/>
+    </svg>
+    <span>
+      {virustotal
+        ? <><a href={virustotal} rel="nofollow noopener" target="_blank">{ui.vtLink}</a>. </>
+        : <>{ui.vtLink}. </>}
+      {ui.vtLine}
+    </span>
+  </p>
+
+  <table class="spec">
+    <tbody>
+      {rows.map(([k, v]) => (
+        <tr>
+          <th scope="row">{k}</th>
+          <td>{v}</td>
+        </tr>
+      ))}
+      <tr>
+        <th scope="row">{ui.spec.vt}</th>
+        <td>{longDate(vtChecked, lang)}</td>
+      </tr>
+      <tr>
+        <th scope="row">{ui.spec.sha256}</th>
+        <td class="mono">
+          <span class="hash" id="hash-value">{sha256}</span>
+          <button class="copy" type="button" data-copy="#hash-value" data-done={ui.copied} data-fail={ui.copyFail}>
+            {ui.copy}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  /* Хеш длинный, вручную его никто не перепечатывает, поэтому кнопка обязана
+     срабатывать всегда. Clipboard API отказывает без защищённого соединения
+     и при закрытом разрешении, а .then() в этом случае просто не вызывается —
+     кнопка молчала. Теперь есть запасной путь через execCommand и отклик
+     даже при отказе: пользователь должен видеть результат нажатия. */
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement)?.closest<HTMLButtonElement>('.copy');
+    if (!btn) return;
+    const sel = btn.dataset.copy;
+    const src = sel ? document.querySelector(sel) : null;
+    const text = src?.textContent?.trim();
+    if (!text) return;
+
+    const flash = (ok: boolean) => {
+      const was = btn.dataset.label ?? btn.textContent ?? '';
+      btn.dataset.label = was;
+      btn.textContent = ok ? (btn.dataset.done ?? 'Copied') : (btn.dataset.fail ?? was);
+      btn.classList.toggle('is-done', ok);
+      btn.classList.toggle('is-fail', !ok);
+      window.setTimeout(() => {
+        btn.textContent = btn.dataset.label ?? was;
+        btn.classList.remove('is-done', 'is-fail');
+      }, 1600);
+    };
+
+    /* старый способ: работает там, где Clipboard API закрыт */
+    const legacy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        flash(ok);
+      } catch {
+        flash(false);
+      }
+    };
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => flash(true), legacy);
+    } else {
+      legacy();
+    }
+  });
+</script>
+
+<style>
+  .dl {
+    max-width: var(--card);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 16px;
+  }
+
+  .dl__cta { display: grid; gap: 10px; }
+  .dl__alt { margin: 0; }
+
+  /* Side by side once the row fits, as on the catalogue sites. */
+  @media (min-width: 560px) {
+    .dl__cta { grid-template-columns: 1fr auto; align-items: stretch; }
+    .dl__alt { padding-left: 26px; padding-right: 26px; }
+  }
+
+  /* Hero card on a wide screen: full column, buttons kept to a sane width. */
+  @media (min-width: 900px) {
+    .dl--wide { max-width: none; }
+    .dl--wide .dl__cta {
+      grid-template-columns: minmax(0, 420px) auto;
+      justify-content: start;
+    }
+  }
+
+  .dl__vt {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 12px 2px 14px;
+    color: var(--text-mid);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .dl__vt > svg { color: var(--cyan); flex: 0 0 auto; margin-top: 2px; }
+
+  .dl .spec { border-top: 1px solid var(--line); }
+  .dl .spec tr:first-child th,
+  .dl .spec tr:first-child td { padding-top: 13px; }
+
+  .hash { display: inline; }
+
+  .copy {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-mid);
+    font: inherit;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .copy:hover { color: #fff; border-color: var(--cyan); }
+  .copy.is-done { color: var(--cyan); border-color: var(--cyan); }
+  .copy.is-fail { color: var(--red); border-color: var(--red); }
+</style>

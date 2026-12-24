@@ -1,0 +1,30 @@
+{
+  "_note": "version / size_mb / size_bytes / sha256 взяты из самого APK. Новую сборку добавляйте сюда, а прошлую переносите в history — со своим файлом, датой и хешем. Выдуманных строк здесь быть не должно.",
+  "version": "48.0.7",
+  "size_mb": 216,
+  "released": "2026-12-22",
+  "updated": "2026-12-24",
+  "vt_checked": "2026-12-24",
+  "android_min": "6.0",
+  "sha256": "8b652e62097103456c7dbbfb1f0be619551a73f199a834a49e1527fe5b3accef",
+  "virustotal": "https://www.virustotal.com/gui/file/8b652e62097103456c7dbbfb1f0be619551a73f199a834a49e1527fe5b3accef",
+  "file": "https://github.com/imsajid132/TikTok-Mod-APK/releases/download/TikTok-Mod-APK/tik-tok-mod_48.0.7_arm64-v8a_tiktokmod.apk",
+  "whats_new": {
+    "ru": [
+      "Разработчики починили сохранение видео без водяного знака",
+      "Мод подтянул маски и эффекты из свежей сборки TikTok",
+      "Приложение перестало вылетать при смене региона"
+    ],
+    "en": [
+      "The developers fixed watermark-free saving",
+      "The mod pulled in the masks and effects from the fresh TikTok build",
+      "The app stopped crashing when you switch regions"
+    ]
+  },
+  "history": [],
+  "size_bytes": 226691682,
+  "abi": "arm64-v8a",
+  "package": "com.zhiliaoapp.musically",
+  "release_page": "https://github.com/imsajid132/TikTok-Mod-APK/releases",
+  "vt_result": "0/45"
+}

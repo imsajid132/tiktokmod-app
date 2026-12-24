@@ -1,0 +1,70 @@
+---
+/* The four screens, in a grid. No sideways rail: a row you have to swipe
+   hides half the screens behind a gesture nobody is told about, and on a
+   phone two columns show all four at once. */
+import { SHOTS } from '../data/screenshots.ts';
+import { t } from '../content/index.ts';
+import type { Locale } from '../i18n/config.ts';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const ui = t(lang).ui;
+---
+
+<ul class="shots" role="list" aria-label={ui.shots.label}>
+  {SHOTS.map((s, i) => (
+    <li class="shots__i">
+      <div class="shots__frame">
+        <img
+          src={s.src}
+          width={s.w}
+          height={s.h}
+          alt={s.alt[lang]}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      </div>
+      <span class="shots__cap">{s.cap[lang]}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shots__i { min-width: 0; }
+
+  .shots__frame {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .shots__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shots__cap {
+    display: block;
+    margin-top: 9px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text-mid);
+  }
+
+  @media (min-width: 900px) {
+    .shots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; }
+    .shots__cap { font-size: 14px; }
+  }
+</style>

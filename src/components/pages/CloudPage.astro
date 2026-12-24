@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../Hero.astro';
+import PanelHead from '../PanelHead.astro';
+import InstallSteps from '../InstallSteps.astro';
+import CompareTable from '../CompareTable.astro';
+import FaqList from '../FaqList.astro';
+import CloudDiagram from '../infographics/CloudDiagram.astro';
+import release from '../../data/release.json';
+import { t } from '../../content/index.ts';
+import { ROUTES, longDate } from '../../i18n/config.ts';
+import type { Locale } from '../../i18n/config.ts';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const d = t(lang);
+const ui = d.ui;
+const p = d.pages.cloud;
+
+
+/* Cloud-сборку мы не раздаём: файла у нас нет, поэтому и кнопки нет.
+   Страница объясняет разницу и уводит на обычный мод. */
+---
+
+<Base lang={lang} page="cloud" title={p.title} description={p.description}>
+  <div class="wrap">
+
+    <Hero
+      lang={lang}
+      h1={p.h1}
+      leadHtml={p.heroLead}
+      dateline={ui.dateline(longDate(release.updated, lang))}
+      androidMin={release.android_min}
+      sizeMb={release.size_mb}
+      version={release.version}
+      updated={release.updated}
+      vtChecked={release.vt_checked}
+      variant="cloud"
+    >
+      <p class="cloud-note">{p.noFile}</p>
+      <a class="btn" href={ROUTES.home[lang]}>{ui.btn.toHomePlain}</a>
+    </Hero>
+
+    <section>
+      <h2><span class="h2-rule">{p.what.h2}</span></h2>
+      <p class="lead">{p.what.p}</p>
+      <CloudDiagram lang={lang} />
+    </section>
+
+    <section class="panel">
+      <PanelHead text={p.diff.h2} lang={lang} />
+      <p class="lead">{p.diff.p}</p>
+      <CompareTable heads={p.diff.heads} rows={p.diff.rows} />
+    </section>
+
+    <!-- Раньше здесь стояла инструкция «скачайте Cloud APK с этой страницы».
+         Файла у нас нет, значит и шагов быть не должно. На их месте — выбор,
+         который читателю и нужен: брать Cloud или обычный мод. -->
+    <section class="panel">
+      <PanelHead text={p.need.h2} lang={lang} />
+      <p class="lead">{p.need.p}</p>
+      <CompareTable heads={p.diff.heads} rows={p.need.rows} />
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.both.h2}</span></h2>
+      <p class="lead">{p.both.p}</p>
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.safe.h2}</span></h2>
+      <p class="lead">{p.safe.p}</p>
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.offline.h2}</span></h2>
+      <p class="lead">{p.offline.p}</p>
+    </section>
+
+    <section>
+      <h2><span class="h2-rule">{p.why.h2}</span></h2>
+      <p class="lead">{p.why.p}</p>
+    </section>
+
+    <!-- Файл Cloud читатель всё равно найдёт на другом сайте. Единственное
+         полезное, что мы можем дать в этом случае, — как его проверить. -->
+    <section class="panel">
+      <PanelHead text={p.check.h2} lang={lang} />
+      <p class="lead">{p.check.p}</p>
+      <InstallSteps steps={p.check.steps} layout="row" />
+    </section>
+
+    <section class="panel">
+      <PanelHead text={p.faq.h2} lang={lang} />
+      <FaqList items={d.faq.cloud} />
+      <a class="btn btn--ghost" href={ROUTES.home[lang]} style="margin-top:14px">
+        {ui.btn.toHomePlain}
+      </a>
+    </section>
+
+  </div>
+</Base>
+
+<style>
+  .cloud-note {
+    max-width: var(--read);
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: var(--r);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-mid);
+  }
+</style>

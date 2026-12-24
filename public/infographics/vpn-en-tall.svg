@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 596" width="620" height="596" role="img" aria-label="How a request travels from your phone to the TikTok servers">
+<title>How a request travels from your phone to the TikTok servers</title>
+<rect width="620" height="660" rx="18" fill="#101013"/>
+<rect x="32" y="36" width="556" height="150" rx="14" fill="#17171a" stroke="#2a2a32" stroke-width="1.5"/>
+<g transform="translate(90.6 77.4) scale(0.84)" fill="none"><rect x="19" y="4" width="32" height="62" rx="7" fill="#17171a" stroke="#3a3a44" stroke-width="2"/>
+  <rect x="30" y="9" width="10" height="2.5" rx="1.25" fill="#3a3a44"/>
+  <rect x="25" y="18" width="20" height="30" rx="4" fill="#232329"/>
+  <circle cx="35" cy="33" r="6" fill="none" stroke="#25f4ee" stroke-width="2.2"/>
+  <path d="M33 30.5v5l4-2.5z" fill="#25f4ee"/>
+  <rect x="27" y="54" width="16" height="4" rx="2" fill="#303039"/></g>
+<text x="192" y="104" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="700" fill="#f1f1f5">Your phone</text>
+<text x="192" y="140" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#9b9ba7">You open the feed</text>
+<path d="M310 192v18m0 0-6-6m6 6 6-6" stroke="#25f4ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="32" y="216" width="556" height="150" rx="14" fill="#17171a" stroke="#2a2a32" stroke-width="1.5"/>
+<g transform="translate(90.6 257.4) scale(0.84)" fill="none"><rect x="11" y="10" width="48" height="48" rx="12" fill="#232329" stroke="#fe2c55" stroke-width="2"/>
+  <circle cx="35" cy="34" r="14" fill="none" stroke="#25f4ee" stroke-width="2"/>
+  <path d="M21 34h28M35 20c4 4 4 24 0 28M35 20c-4 4-4 24 0 28" stroke="#25f4ee" stroke-width="1.6" fill="none"/>
+  <circle cx="47" cy="47" r="9" fill="#fe2c55"/>
+  <path d="m43 47 3 3 5-5.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<text x="192" y="284" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="700" fill="#f1f1f5">The mod swaps the region</text>
+<text x="192" y="320" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#9b9ba7">Inside the app, with no outside service</text>
+<path d="M310 372v18m0 0-6-6m6 6 6-6" stroke="#25f4ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="32" y="396" width="556" height="150" rx="14" fill="#17171a" stroke="#2a2a32" stroke-width="1.5"/>
+<g transform="translate(90.6 437.4) scale(0.84)" fill="none"><rect x="12" y="14" width="46" height="14" rx="4" fill="#17171a" stroke="#3a3a44" stroke-width="2"/>
+  <rect x="12" y="33" width="46" height="14" rx="4" fill="#17171a" stroke="#3a3a44" stroke-width="2"/>
+  <rect x="12" y="52" width="46" height="14" rx="4" fill="#17171a" stroke="#3a3a44" stroke-width="2"/>
+  <circle cx="20" cy="21" r="2.6" fill="#25f4ee"/><circle cx="20" cy="40" r="2.6" fill="#25f4ee"/>
+  <circle cx="20" cy="59" r="2.6" fill="#25f4ee"/>
+  <path d="M29 21h20M29 40h20M29 59h14" stroke="#34343c" stroke-width="3" stroke-linecap="round"/></g>
+<text x="192" y="464" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="700" fill="#f1f1f5">TikTok servers</text>
+<text x="192" y="500" font-family="Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#9b9ba7">The feed arrives the usual way</text>
+</svg>

@@ -1,0 +1,74 @@
+---
+import { t } from '../content/index.ts';
+import { ROUTES, NAV_ORDER, longDate } from '../i18n/config.ts';
+import type { Locale } from '../i18n/config.ts';
+import release from '../data/release.json';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const ui = t(lang).ui;
+---
+
+<footer class="ftr">
+  <div class="wrap">
+    <a class="ftr__brand" href={ROUTES.home[lang]} aria-label={`${ui.brandA} ${ui.brandB}`}>
+      <img src="/app-icon.svg" width="34" height="34" alt="" aria-hidden="true" />
+      <span>{ui.brandA}&nbsp;<span class="ftr__mod">{ui.brandB}</span></span>
+    </a>
+
+    <nav class="ftr__nav" aria-label={lang === 'ru' ? 'Разделы сайта' : 'Site sections'}>
+      {NAV_ORDER.map((key) => <a href={ROUTES[key][lang]}>{ui.nav[key]}</a>)}
+    </nav>
+
+    <p class="ftr__note">{ui.footer.updated(longDate(release.updated, lang))}</p>
+    <p class="ftr__note">{ui.footer.disclaimer}</p>
+  </div>
+</footer>
+
+<style>
+  .ftr__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 20px;
+    color: #fff;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .ftr__brand img { border-radius: 8px; }
+  .ftr__mod { color: var(--red); }
+
+  .ftr {
+    margin-top: 52px;
+    padding: 26px 0 40px;
+    border-top: 1px solid var(--line);
+    background: var(--black);
+  }
+
+  /* Ссылки подвала: промежуток вернулся — без него они слипались в одно слово. */
+  .ftr__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-bottom: 18px;
+  }
+
+  .ftr__nav a {
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .ftr__nav a:hover { color: #fff; }
+
+  .ftr__note {
+    max-width: 640px;
+    margin: 0 0 6px;
+    color: var(--text-faint);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+</style>

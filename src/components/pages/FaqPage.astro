@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import HashCheck from '../infographics/HashCheck.astro';
+import CompareTable from '../CompareTable.astro';
+import release from '../../data/release.json';
+import { t } from '../../content/index.ts';
+import { ROUTES, longDate } from '../../i18n/config.ts';
+import type { Locale } from '../../i18n/config.ts';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const d = t(lang);
+const ui = d.ui;
+const p = d.pages.faq;
+
+/* The FAQPage block lives here and nowhere else — the home page carries five
+   of the same questions as plain content, which is what Google asks for. */
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: lang,
+    mainEntity: d.faq.page.map((it) => ({
+      '@type': 'Question',
+      name: it.q,
+      acceptedAnswer: { '@type': 'Answer', text: it.a },
+    })),
+  },
+];
+---
+
+<Base lang={lang} page="faq" title={p.title} description={p.description} schema={schema}>
+  <div class="wrap">
+
+    <section class="hero" aria-labelledby="h1">
+      <p class="dateline">{ui.dateline(longDate(release.updated, lang))}</p>
+      <h1 id="h1">{p.h1}</h1>
+      <p class="lead">{p.intro}</p>
+      <ul class="chips" style="margin-top:16px">
+        <li class="chip">{ui.chip.version} <b>{release.version}</b></li>
+        <li class="chip chip--cyan"><b>{ui.chip.answers(d.faq.page.length)}</b></li>
+      </ul>
+      <a class="btn" href={ROUTES.home[lang]}>{ui.btn.toHome}</a>
+    </section>
+
+    {d.faq.page.map((it) => (
+      <section>
+        <h2><span class="h2-rule">{it.q}</span></h2>
+        <p class="lead">{it.a}</p>
+        {it.q === p.figAfter && <HashCheck lang={lang} />}
+        {it.q === p.cmpAfter && (
+          <CompareTable heads={p.liteHeads} rows={p.liteRows} highlight="right" />
+        )}
+      </section>
+    ))}
+
+    <section>
+      <a class="btn btn--ghost" href={ROUTES.update[lang]}>{ui.btn.toUpdate}</a>
+    </section>
+
+  </div>
+</Base>

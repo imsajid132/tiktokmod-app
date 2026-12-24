@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import DownloadCard from '../DownloadCard.astro';
+import InstallSteps from '../InstallSteps.astro';
+import UpdateFlow from '../infographics/UpdateFlow.astro';
+import PanelHead from '../PanelHead.astro';
+import release from '../../data/release.json';
+import { t } from '../../content/index.ts';
+import { ROUTES, longDate } from '../../i18n/config.ts';
+import type { Locale } from '../../i18n/config.ts';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const d = t(lang);
+const ui = d.ui;
+const p = d.pages.update;
+
+const v = release.version;
+const mb = lang === 'ru' ? 'Мб' : 'MB';
+
+const specRows: Array<[string, string]> = [
+  [ui.spec.currentVersion, v],
+  [ui.spec.released, longDate(release.released, lang)],
+  [ui.spec.size, `${release.size_mb} ${mb}`],
+  [ui.spec.updateMode, ui.specVal.overOld],
+  [ui.spec.accountSettings, ui.specVal.modKeeps],
+  [ui.spec.removeOld, ui.specVal.notNeeded],
+];
+---
+
+<Base lang={lang} page="update" title={p.title(v)} description={p.description(v)}>
+  <div class="wrap">
+
+    <section class="hero" aria-labelledby="h1">
+      <p class="dateline">{ui.dateline(longDate(release.updated, lang))}</p>
+      <h1 id="h1">{p.h1}</h1>
+
+      <ul class="chips">
+        <li class="chip">{ui.chip.current} <b>{v}</b></li>
+        <li class="chip">{ui.chip.size} <b>{release.size_mb} {mb}</b></li>
+        <li class="chip chip--cyan"><b>{ui.chip.dataKept}</b></li>
+      </ul>
+
+      <DownloadCard
+        lang={lang}
+        label={ui.btn.download(release.size_mb)}
+        href={release.file}
+        sha256={release.sha256}
+        virustotal={release.virustotal}
+        vtChecked={release.vt_checked}
+        rows={specRows}
+      />
+    </section>
+
+    {p.sections.map((s) => (
+      <section class:list={[s.steps && 'panel']}>
+        {s.steps
+          ? <PanelHead text={s.h2} lang={lang} />
+          : <h2><span class="h2-rule">{s.h2}</span></h2>}
+        {s.p && <p class="lead">{s.p}</p>}
+        {s.pHtml && <p class="lead" set:html={s.pHtml(ROUTES.home[lang])} />}
+        {s.steps && <InstallSteps steps={s.steps} layout="row" />}
+        {s.fig === 'update' && <UpdateFlow lang={lang} />}
+      </section>
+    ))}
+
+    <section>
+      <a class="btn btn--ghost" href={ROUTES.home[lang]}>{ui.btn.toHomeLatest}</a>
+    </section>
+
+  </div>
+</Base>

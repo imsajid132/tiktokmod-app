@@ -1,0 +1,107 @@
+---
+interface Step { title?: string; text: string }
+
+interface Props {
+  steps: Step[];
+  /** 'rail' is the vertical list; 'row' sets the steps side by side. */
+  layout?: 'rail' | 'row';
+}
+
+const { steps, layout = 'rail' } = Astro.props;
+---
+
+<ol class:list={['steps', layout === 'row' && 'steps--row']}>
+  {steps.map((s) => (
+    <li class="steps__i">
+      <div class="steps__body">
+        {s.title && <b>{s.title}</b>}
+        <span>{s.text}</span>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .steps__i {
+    position: relative;
+    counter-increment: step;
+    padding: 0 0 18px 48px;
+  }
+  .steps__i:last-child { padding-bottom: 0; }
+
+  /* The number, drawn as the app draws a badge. */
+  .steps__i::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  /* The rail that ties the steps together. */
+  .steps__i:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15.5px;
+    top: 36px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(var(--line-strong), var(--line));
+  }
+
+  .steps__body { padding-top: 3px; }
+  .steps__body b {
+    display: block;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 3px;
+  }
+  .steps__body span {
+    display: block;
+    color: var(--text-mid);
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  /* --- row: the four install steps across the panel ------------------- */
+
+  .steps--row { display: grid; gap: 22px 26px; }
+
+  .steps--row .steps__i { padding: 0 0 0 46px; }
+  .steps--row .steps__i::after { display: none; }
+  .steps--row .steps__i::before {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    /* The number is the loudest thing in the step, as on a store page. */
+    box-shadow: 0 6px 18px -8px rgba(254, 44, 85, .8);
+  }
+  .steps--row .steps__body { padding-top: 5px; }
+  .steps--row .steps__body b { font-size: 16.5px; margin-bottom: 5px; }
+  .steps--row .steps__body span { font-size: 15px; }
+
+  @media (min-width: 620px) {
+    .steps--row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1000px) {
+    .steps--row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import release from '../data/release.json';
+import { shortDate } from '../i18n/config.ts';
+import { t } from '../content/index.ts';
+import type { Locale } from '../i18n/config.ts';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const ui = t(lang).ui;
+const mb = lang === 'ru' ? 'Мб' : 'MB';
+
+const rows = [
+  {
+    version: release.version,
+    date: release.updated,
+    size_mb: release.size_mb,
+    file: release.file,
+    current: true,
+  },
+  ...release.history.map((h) => ({ ...h, current: false })),
+];
+---
+
+<div class="card card--flush tbl-scroll">
+  <table class="tbl">
+    <caption>{ui.table.caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{ui.table.version}</th>
+        <th scope="col">{ui.table.date}</th>
+        <th scope="col">{ui.table.size}</th>
+        <th scope="col">{ui.table.download}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr class:list={[{ 'is-current': r.current }]}>
+          <td data-now={r.current ? ui.table.now : undefined}>{r.version}</td>
+          <td>{shortDate(r.date)}</td>
+          <td>{r.size_mb} {mb}</td>
+          <td><a class="tbl__dl" href={r.file} download>APK</a></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .tbl__dl {
+    display: inline-block;
+    padding: 4px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--cyan);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .tbl__dl:hover { border-color: var(--cyan); background: rgba(37, 244, 238, 0.1); }
+</style>

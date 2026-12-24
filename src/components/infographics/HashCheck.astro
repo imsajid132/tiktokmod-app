@@ -1,0 +1,44 @@
+---
+/* Схема как картинка: один файл на язык, отдельный для телефона, чтобы
+   текст на узком экране не сжимался до нечитаемого.
+   The figure is a real image file — one per language, plus a portrait cut
+   for phones so the labels never shrink. */
+import { t } from '../../content/index.ts';
+import type { Locale } from '../../i18n/config.ts';
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const f = t(lang).ui.fig.hash;
+---
+
+<figure class="fig">
+  <picture>
+    <source
+      media="(max-width: 699px)"
+      srcset={`/infographics/hash-${lang}-tall.svg`}
+      width="620"
+      height="596"
+    />
+    <img
+      class="fig__img"
+      src={`/infographics/hash-${lang}-wide.svg`}
+      width="960"
+      height="294"
+      alt={f.label}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <figcaption class="fig__cap">{f.cap}</figcaption>
+</figure>
+
+<style>
+  .fig__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+/* Снимок отчёта VirusTotal с разметкой. Рамки и номера рисуются поверх
+   картинки в процентах от её размера, а не вжигаются в пиксели: так они
+   остаются резкими на любом экране и переводятся на второй язык.
+   На телефоне снимок мелкий, поэтому все три факта продублированы текстом
+   под ним — подпись читается и без картинки. */
+import release from '../data/release.json';
+import { t } from '../content';
+
+const { lang } = Astro.props as { lang: 'ru' | 'en' };
+const v = t(lang).ui.vt;
+
+/* left/top/width/height в процентах картинки 1236×188 */
+const MARKS = [
+  { n: 1, left: 1.8, top: 3, width: 15.5, height: 94 },
+  { n: 2, left: 19.4, top: 11, width: 31.5, height: 21 },
+  { n: 3, left: 19.4, top: 42, width: 39.8, height: 19 },
+];
+---
+
+<figure class="vt">
+  <a class="vt__shot" href={release.virustotal} rel="nofollow noopener" target="_blank">
+    <img src="/screenshots/tik-tok-mod-proverka-virustotal.png"
+         width="1236" height="188" alt={v.alt} loading="lazy" decoding="async" />
+    <span class="vt__marks" aria-hidden="true">
+      {MARKS.map((m) => (
+        <span class="vt__m" style={`left:${m.left}%;top:${m.top}%;width:${m.width}%;height:${m.height}%`}>
+          <b class="vt__n">{m.n}</b>
+        </span>
+      ))}
+    </span>
+  </a>
+
+  <figcaption class="vt__cap">
+    <ol class="vt__legend">
+      {v.legend.map((text: string, i: number) => (
+        <li><b>{i + 1}</b><span set:html={text} /></li>
+      ))}
+    </ol>
+    <p class="vt__note" set:html={v.note(release.virustotal)} />
+  </figcaption>
+</figure>
+
+<style>
+  .vt { margin: 20px 0 0; }
+
+  .vt__shot {
+    position: relative;
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .vt__shot img { display: block; width: 100%; height: auto; }
+
+  .vt__marks { position: absolute; inset: 0; }
+  .vt__m {
+    position: absolute;
+    border: 2px solid var(--cyan);
+    border-radius: 7px;
+    box-shadow: 0 0 0 9999px rgba(10, 10, 11, 0.28);
+  }
+  /* затемнение кладём один раз, иначе три рамки гасят картинку втрое */
+  .vt__m + .vt__m { box-shadow: none; }
+
+  .vt__n {
+    position: absolute;
+    top: -11px;
+    left: -11px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: #06070a;
+    font-size: 13px;
+    font-weight: 800;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  .vt__cap { margin-top: 14px; }
+
+  .vt__legend { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .vt__legend li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--text-mid);
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .vt__legend b {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: rgba(37, 244, 238, 0.13);
+    color: var(--cyan);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+
+  .vt__note {
+    margin: 12px 0 0;
+    color: var(--text-faint);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* На узком экране рамки мельчают вместе со снимком — номера оставляем
+     покрупнее, чтобы их было видно. */
+  @media (max-width: 620px) {
+    .vt__n { width: 18px; height: 18px; font-size: 11px; top: -9px; left: -9px; }
+    .vt__m { border-width: 1.5px; border-radius: 5px; }
+    .vt__legend li { font-size: 14px; }
+  }
+</style>

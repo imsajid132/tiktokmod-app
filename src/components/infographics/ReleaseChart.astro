@@ -1,0 +1,126 @@
+---
+import release from '../../data/release.json';
+import { tinyDate } from '../../i18n/config.ts';
+import { t } from '../../content/index.ts';
+import type { Locale } from '../../i18n/config.ts';
+
+/* Размер и частота сборок — считаются из release.json, не вписаны руками.
+   Oldest on the left, so time runs the way a chart's time runs. */
+
+interface Props { lang: Locale }
+
+const { lang } = Astro.props;
+const f = t(lang).ui.fig.chart;
+
+const items = [
+  ...release.history.map((h) => ({ version: h.version, date: h.date, size: h.size_mb })),
+  { version: release.version, date: release.updated, size: release.size_mb },
+].sort((a, b) => a.date.localeCompare(b.date));
+
+const sizes = items.map((i) => i.size);
+const min = Math.min(...sizes);
+const max = Math.max(...sizes);
+/* Bars start at 34% so the smallest build is still a bar, not a sliver. */
+const pct = (v: number) => (max === min ? 100 : 34 + ((v - min) / (max - min)) * 66);
+
+/* Средний интервал между релизами, в днях. */
+const days = items
+  .slice(1)
+  .map((it, i) => (Date.parse(it.date) - Date.parse(items[i].date)) / 86_400_000);
+const avgGap = days.length ? Math.round(days.reduce((a, b) => a + b, 0) / days.length) : 0;
+---
+
+<figure class="fig">
+  <div class="rc card">
+    <div class="rc__head">
+      <span class="rc__title">{f.title}</span>
+      <span class="rc__gap">{f.gap(avgGap)}</span>
+    </div>
+
+    <div class="rc__scroll">
+      <ol class="rc__bars">
+        {items.map((it, i) => (
+          <li class="rc__col">
+            <span class="rc__val">{it.size}</span>
+            <span
+              class:list={['rc__bar', { 'is-current': i === items.length - 1 }]}
+              style={`height:${pct(it.size)}%`}
+            ></span>
+            <span class="rc__ver">{it.version}</span>
+            <span class="rc__date">{tinyDate(it.date, lang)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <figcaption class="fig__cap">{f.cap}</figcaption>
+</figure>
+
+<style>
+  .rc { padding: 16px 14px 12px; }
+
+  .rc__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 14px;
+  }
+  .rc__title { color: #fff; font-size: 14px; font-weight: 700; }
+  .rc__gap { color: var(--text-faint); font-size: 13px; }
+
+  .rc__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .rc__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    min-width: 0;
+    height: 182px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rc__col {
+    flex: 1 1 0;
+    min-width: 40px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    text-align: center;
+  }
+
+  .rc__val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-mid);
+    margin-bottom: 5px;
+  }
+
+  .rc__bar {
+    width: 100%;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, var(--cyan), rgba(37, 244, 238, 0.22));
+  }
+  .rc__bar.is-current {
+    background: linear-gradient(180deg, var(--red-hi), rgba(254, 44, 85, 0.3));
+  }
+
+  .rc__ver {
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .rc__date {
+    font-size: 11px;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+</style>
