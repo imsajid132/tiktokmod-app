@@ -1,14 +1,14 @@
 {
   "_note": "version / size_mb / size_bytes / sha256 взяты из самого APK. Новую сборку добавляйте сюда, а прошлую переносите в history — со своим файлом, датой и хешем. Выдуманных строк здесь быть не должно.",
-  "version": "48.0.7",
+  "version": "48.3.5",
   "size_mb": 216,
   "released": "2026-12-22",
   "updated": "2026-12-24",
   "vt_checked": "2026-12-24",
-  "android_min": "6.0",
+  "android_min": "5.0",
   "sha256": "8b652e62097103456c7dbbfb1f0be619551a73f199a834a49e1527fe5b3accef",
   "virustotal": "https://www.virustotal.com/gui/file/8b652e62097103456c7dbbfb1f0be619551a73f199a834a49e1527fe5b3accef",
-  "file": "https://github.com/imsajid132/TikTok-Mod-APK/releases/download/TikTok-Mod-APK/tik-tok-mod_48.0.7_arm64-v8a_tiktokmod.apk",
+  "file": "https://github.com/imsajid132/TikTok-Mod-APK/releases/download/TikTok-Mod-APK/tik-tok-mod_48.3.5_arm64-v8a_tiktokmod.apk",
   "whats_new": {
     "ru": [
       "Разработчики починили сохранение видео без водяного знака",
