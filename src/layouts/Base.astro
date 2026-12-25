@@ -24,6 +24,12 @@ const GA_ID = 'G-7G3FDMYRKH';
 /* Direct Link Monetag. Открывается только после того, как человек нажал
    «скачать», и не чаще одного раза в сутки на посетителя. */
 const POP_LINK = 'https://uplcm.com/4/12566260';
+
+/* In-Page Push Monetag. Уведомление в углу страницы: места в вёрстке
+   не занимает, баннером не притворяется и не ждёт, пока посетитель
+   долистает вниз, — а до блока внизу доходят единицы. */
+const PUSH_ZONE = '12568241';
+const PUSH_SRC = 'https://nap5k.com/tag.min.js';
 const ui = t(lang).ui;
 
 const site = Astro.site ?? new URL('https://tiktokmod.app');
@@ -165,10 +171,26 @@ const alternates = LOCALES.map((l) => ({
     slots.forEach(function (el) { io.observe(el); });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', lazyAds);
-  } else {
+  /* Уведомление в углу. Сеть даёт готовую строку, которая вставляет
+     себя сама; здесь тот же тег собран вручную, чтобы он уходил после
+     разметки и ничем не задерживал страницу. */
+  function pushAd() {
+    var s = document.createElement('script');
+    s.async = true;
+    s.dataset.zone = '${PUSH_ZONE}';
+    s.src = '${PUSH_SRC}';
+    try { (document.body || document.documentElement).appendChild(s); } catch (err) {}
+  }
+
+  function startAds() {
     lazyAds();
+    pushAd();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startAds);
+  } else {
+    startAds();
   }
 
   document.addEventListener('click', function (e) {
