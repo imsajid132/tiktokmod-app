@@ -71,6 +71,11 @@ const alternates = LOCALES.map((l) => ({
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
 
+    {/* Подтверждение сайта для Monetag. Проверочный файл они предлагают
+        скачать и положить в корень — тег делает то же самое и ничего не
+        добавляет к весу страницы. */}
+    <meta name="monetag" content="415b830aab449e1b2b27866a7753238b" />
+
     {schema.map((block) => (
       <script type="application/ld+json" set:html={JSON.stringify(block)} />
     ))}

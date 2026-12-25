@@ -101,6 +101,12 @@ const schema = [
       <p class="lead">{p.what.p}</p>
     </section>
 
+    <AdSlot
+      src="https://bellnewyork.org/21/d9a314eb1048d0e308739c1c211f2f25"
+      adKey="d9a314eb1048d0e308739c1c211f2f25"
+      height={250}
+    />
+
     <section>
       <h2><span class="h2-rule">{p.whatsNew.h2(v)}</span></h2>
       <p class="lead">{p.whatsNew.p1}</p>
@@ -132,12 +138,6 @@ const schema = [
       <p class="lead">{p.shots.p}</p>
       <Screenshots lang={lang} />
     </section>
-
-    <AdSlot
-      src="https://bellnewyork.org/21/d9a314eb1048d0e308739c1c211f2f25"
-      adKey="d9a314eb1048d0e308739c1c211f2f25"
-      height={250}
-    />
 
     <section class="panel">
       <PanelHead text={p.install.h2} lang={lang} />
