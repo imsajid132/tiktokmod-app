@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>ad</title>
+<style>html,body{margin:0;padding:0;overflow:hidden;background:#13151a}</style>
+</head>
+<body>
+<!--
+  Рамка для баннера Adsterra, и у неё две причины существовать.
+
+  Первая: скрипт баннера объявляет глобальную atOptions и может вызвать
+  document.write. В собственном документе он никому не мешает и ничего
+  не стирает на странице.
+
+  Вторая: внутри srcdoc адрес документа — about:srcdoc, и сеть не видит,
+  с какого сайта пришёл запрос. Блок тогда остаётся пустым: на тёмной
+  странице это белый прямоугольник ни за что. Здесь адрес настоящий,
+  tiktokmod.app, поэтому реклама подставляется как обычно.
+
+  Файл лежит в public: он не страница Astro, значит не попадёт ни в
+  sitemap, ни в число URL сайта. noindex выше — на случай, если на него
+  всё-таки наткнутся.
+-->
+<script>
+  atOptions = {
+    'key': 'a72f37d601a48982cd3c44f4459bee75',
+    'format': 'iframe',
+    'height': 250,
+    'width': 300,
+    'params': {}
+  };
+</script>
+<script data-cfasync="false" src="https://bellnewyork.org/22/a72f37d601a48982cd3c44f4459bee75"></script>
+</body>
+</html>

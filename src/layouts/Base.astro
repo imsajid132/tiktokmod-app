@@ -145,6 +145,33 @@ const alternates = LOCALES.map((l) => ({
     slots.forEach(function (el) { io.observe(el); });
   }
 
+  /* Блок, который ничего не показал, убирает себя. Пустая рамка на тёмной
+     странице читается как поломка сайта, а это дороже любого показа.
+     Проверяем с запасом по времени: сначала пусто у всех. */
+  function hideEmptySlots() {
+    document.querySelectorAll('[data-ad-watch]').forEach(function (slot) {
+      var filled = false;
+      try {
+        var box = slot.querySelector('[data-ad-src] > div');
+        if (box && box.children.length) filled = true;
+
+        var fr = slot.querySelector('iframe');
+        if (fr) {
+          /* Рамка своя, с нашего же домена, поэтому в неё можно заглянуть. */
+          var d = fr.contentDocument;
+          if (!d) filled = true;              // не наш документ — считаем живым
+          else if (d.querySelector('iframe, img, ins, a')) filled = true;
+        }
+      } catch (err) {
+        filled = true;                        // не смогли проверить — не трогаем
+      }
+      if (!filled) slot.hidden = true;
+    });
+  }
+
+  setTimeout(hideEmptySlots, 6000);
+  setTimeout(hideEmptySlots, 15000);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', lazyAds);
   } else {

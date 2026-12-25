@@ -1,60 +1,52 @@
 ---
 /* Рекламный блок.
 
-   Два правила, от которых здесь ничего не отступает:
+   Три правила, от которых здесь ничего не отступает:
 
-   1. Высота резервируется заранее. Если блок придёт позже и раздвинет текст,
-      страница прыгнет под пальцем у читателя, а CLS испортит оценку.
-   2. Загрузка ленивая. Реклама не должна соревноваться с содержимым страницы
-      за первые секунды: сайт держится в выдаче скоростью, а не баннером.
+   1. Высота резервируется заранее. Если блок придёт позже и раздвинет
+      текст, страница прыгнет под пальцем у читателя, а CLS испортит оценку.
+   2. Загрузка ленивая. Реклама не соревнуется с содержимым страницы за
+      первые секунды: сайт держится в выдаче скоростью, а не баннером.
+   3. Если блок ничего не показал, он убирает себя. Пустая рамка на тёмной
+      странице выглядит поломкой, а поломку читатель запоминает.
 
-   mode="iframe" — для баннера Adsterra с atOptions. Такой скрипт объявляет
-   глобальную переменную и может вызвать document.write, поэтому он живёт
-   внутри собственного iframe: там он никому не мешает и ничего не стирает.
-   Заодно снимается конфликт, когда два баннера перетирают atOptions друг другу.
+   mode="frame" — баннер Adsterra с atOptions. Такой скрипт объявляет
+   глобальную переменную и может вызвать document.write, поэтому живёт в
+   отдельном документе. Документ настоящий, на нашем домене (public/ads/),
+   а не srcdoc: внутри srcdoc адрес страницы — about:srcdoc, сеть не видит
+   сайт и не подставляет рекламу.
 
-   mode="native" — нативный блок, он сам заполняет свой контейнер и
+   mode="native" — нативный блок: он сам заполняет свой контейнер и
    document.write не использует, поэтому работает прямо на странице.
-   Его подгружает один общий скрипт в Base.astro по data-ad-src. */
+   Его подгружает общий скрипт в Base.astro по data-ad-src. */
 
 interface Props {
-  mode: 'iframe' | 'native';
-  /** Адрес скрипта Adsterra */
+  mode: 'frame' | 'native';
+  /** frame: путь к документу-рамке. native: адрес скрипта Adsterra */
   src: string;
-  /** Ключ блока: он же id контейнера для нативного блока */
-  adKey: string;
+  /** native: ключ блока, он же id контейнера */
+  adKey?: string;
   width?: number;
   /** Сколько места держим под блок, в пикселях */
   height: number;
 }
 
 const { mode, src, adKey, width = 300, height } = Astro.props;
-
-const inner = [
-  '<!DOCTYPE html><html><head><meta charset="utf-8">',
-  '<style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>',
-  '</head><body>',
-  `<script>atOptions={'key':'${adKey}','format':'iframe','height':${height},'width':${width},'params':{}};</script>`,
-  `<script data-cfasync="false" src="${src}"></script>`,
-  '</body></html>',
-].join('');
 ---
 
-{/* aria-hidden здесь нет намеренно: внутри iframe, в него можно попасть
+{/* aria-hidden здесь нет намеренно: внутри фрейм, в него можно попасть
     клавиатурой, а спрятанный от скринридера блок с фокусируемым
     содержимым — ловушка для того, кто ходит по странице с клавиатуры. */}
-<div class="ad" style={`min-height:${height}px`}>
-  {mode === 'iframe' ? (
+<div class="ad" style={`min-height:${height}px`} data-ad-watch>
+  {mode === 'frame' ? (
     <iframe
       class="ad__frame"
-      srcdoc={inner}
+      src={src}
       width={width}
       height={height}
       loading="lazy"
       scrolling="no"
       frameborder="0"
-      referrerpolicy="origin"
-      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin"
       title="ad"
     ></iframe>
   ) : (
@@ -65,8 +57,6 @@ const inner = [
 </div>
 
 <style>
-  /* Блок всегда занимает отведённое место, даже пока он пустой или
-     если его срезал блокировщик: так страница не дёргается ни в одном случае. */
   .ad {
     display: flex;
     justify-content: center;
@@ -75,10 +65,15 @@ const inner = [
     overflow: hidden;
   }
 
+  /* Блок, который ничего не показал, перестаёт занимать место. */
+  .ad[hidden] { display: none; }
+
   .ad__frame {
     display: block;
     border: 0;
     max-width: 100%;
+    /* Пока баннер не пришёл, рамка цвета страницы, а не белая. */
+    background: var(--panel, #13151a);
   }
 
   .ad__native {
