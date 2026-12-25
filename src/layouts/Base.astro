@@ -20,6 +20,10 @@ interface Props {
 const { lang, page, title, description, schema = [], noindex = false } = Astro.props;
 
 const GA_ID = 'G-7G3FDMYRKH';
+
+/* Direct Link Monetag. Открывается только после того, как человек нажал
+   «скачать», и не чаще одного раза в сутки на посетителя. */
+const POP_LINK = 'https://uplcm.com/4/12566260';
 const ui = t(lang).ui;
 
 const site = Astro.site ?? new URL('https://tiktokmod.app');
@@ -106,5 +110,82 @@ const alternates = LOCALES.map((l) => ({
       }
       .skip:focus { left: 0; color: #fff; }
     </style>
+
+    {/* Реклама. Один скрипт на весь сайт, и он держится двух правил:
+        ничего не происходит до того, как посетитель получил файл,
+        и скачивание ни при каких обстоятельствах от него не зависит.
+        is:inline + set:html, иначе Astro соберёт это как модуль
+        и обработчик не попадёт в глобальную область. */}
+    <script is:inline set:html={`
+(function () {
+  var LINK = '${POP_LINK}';
+  var KEY = 'tm_pop_at';
+  var DAY = 86400000;
+
+  /* Ленивая подгрузка нативного блока: скрипт приходит только тогда,
+     когда до блока долистали. Пока блок не виден, он не стоит ни байта. */
+  function lazyAds() {
+    var slots = document.querySelectorAll('[data-ad-src]');
+    if (!slots.length) return;
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        io.unobserve(el);
+        if (el.dataset.adDone) return;
+        el.dataset.adDone = '1';
+        var s = document.createElement('script');
+        s.async = true;
+        s.setAttribute('data-cfasync', 'false');
+        s.src = el.dataset.adSrc;
+        el.appendChild(s);
+      });
+    }, { rootMargin: '300px' });
+    slots.forEach(function (el) { io.observe(el); });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', lazyAds);
+  } else {
+    lazyAds();
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var a = t.closest('a[href*="/releases/download/"]');
+    if (!a) return;
+
+    /* Статистика. В своём try: счётчик не имеет права помешать скачиванию. */
+    try {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'download_click', {
+          link_text: (a.textContent || '').trim().slice(0, 60)
+        });
+      }
+    } catch (err) {}
+
+    /* Окно открываем здесь же, синхронно. Мобильный Chrome разрешает его
+       только внутри жеста пользователя, и любой await или setTimeout это
+       разрешение теряет — окно молча не откроется, а в отчётах будет ноль.
+       preventDefault тут нет и быть не должно: файл качается своим ходом,
+       даже если всё, что ниже, упадёт. */
+    try {
+      var last = 0;
+      try { last = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (err) {}
+      if (Date.now() - last < DAY) return;
+
+      var w = window.open(LINK, '_blank');
+      if (w) {
+        try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}
+        /* На десктопе это уводит окно за спину. На телефоне так не выйдет,
+           там вкладка всё равно выйдет вперёд — но файл уже скачивается. */
+        try { w.blur(); window.focus(); } catch (err) {}
+      }
+    } catch (err) {}
+  }, true);
+})();
+    `}></script>
   </body>
 </html>
