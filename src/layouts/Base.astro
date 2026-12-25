@@ -21,12 +21,9 @@ const { lang, page, title, description, schema = [], noindex = false } = Astro.p
 
 const GA_ID = 'G-7G3FDMYRKH';
 
-/* Попандер Monetag. Своё window.open открывало вкладку поверх страницы:
-   на телефоне её закрывают раньше, чем она успевает загрузиться, и показ
-   не засчитывается — из 4 644 открытий сеть насчитала 1 698. Тег сети
-   уводит вкладку за спину сам и сам держит частоту. */
-const POP_ZONE = '12569537';
-const POP_SRC = 'https://al5sm.com/tag.min.js';
+/* Direct Link Monetag. Открывается только после того, как человек нажал
+   «скачать», и не чаще одного раза в сутки на посетителя. */
+const POP_LINK = 'https://uplcm.com/4/12566260';
 
 /* In-Page Push Monetag. Уведомление в углу страницы: места в вёрстке
    не занимает, баннером не притворяется и не ждёт, пока посетитель
@@ -125,13 +122,17 @@ const alternates = LOCALES.map((l) => ({
       .skip:focus { left: 0; color: #fff; }
     </style>
 
-    {/* Реклама. Один скрипт на весь сайт, и правило у него одно:
-        скачивание ни при каких обстоятельствах от него не зависит —
-        preventDefault здесь не стоит нигде. is:inline + set:html,
-        иначе Astro соберёт это как модуль и обработчик не попадёт
-        в глобальную область. */}
+    {/* Реклама. Один скрипт на весь сайт, и он держится двух правил:
+        ничего не происходит до того, как посетитель получил файл,
+        и скачивание ни при каких обстоятельствах от него не зависит.
+        is:inline + set:html, иначе Astro соберёт это как модуль
+        и обработчик не попадёт в глобальную область. */}
     <script is:inline set:html={`
 (function () {
+  var LINK = '${POP_LINK}';
+  var KEY = 'tm_pop_at';
+  var DAY = 86400000;
+
   /* Ленивая подгрузка блока: скрипт приходит только тогда, когда до
      блока долистали. Пока блок не виден, он не стоит ни байта. */
   function lazyAds() {
@@ -181,22 +182,9 @@ const alternates = LOCALES.map((l) => ({
     try { (document.body || document.documentElement).appendChild(s); } catch (err) {}
   }
 
-  /* Попандер. Первый клик по странице ловит сам тег, сам уводит вкладку
-     назад и сам считает частоту — по одному показу на человека в сутки.
-     Своими силами это на телефоне не делается: вкладка из window.open
-     выходит вперёд, и её закрывают раньше, чем засчитают. */
-  function popAd() {
-    var s = document.createElement('script');
-    s.async = true;
-    s.dataset.zone = '${POP_ZONE}';
-    s.src = '${POP_SRC}';
-    try { (document.body || document.documentElement).appendChild(s); } catch (err) {}
-  }
-
   function startAds() {
     lazyAds();
     pushAd();
-    popAd();
   }
 
   if (document.readyState === 'loading') {
@@ -220,6 +208,35 @@ const alternates = LOCALES.map((l) => ({
       }
     } catch (err) {}
 
+    /* Окно открываем здесь же, синхронно. Мобильный Chrome разрешает его
+       только внутри жеста пользователя, и любой await или setTimeout это
+       разрешение теряет — окно молча не откроется, а в отчётах будет ноль.
+       preventDefault тут нет и быть не должно: файл качается своим ходом,
+       даже если всё, что ниже, упадёт. */
+    try {
+      var last = 0;
+      try { last = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (err) {}
+      if (Date.now() - last < DAY) return;
+
+      var w = window.open(LINK, '_blank');
+
+      /* Считаем исход отдельно от самого показа. Сеть показывает свои
+         цифры с задержкой, и пока их нет, по ним не отличить «браузер
+         не дал открыть окно» от «статистика ещё не доехала». Эти два
+         события отвечают на вопрос сами, своими данными и сразу. */
+      try {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', w ? 'pop_opened' : 'pop_blocked');
+        }
+      } catch (err) {}
+
+      if (w) {
+        try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}
+        /* На десктопе это уводит окно за спину. На телефоне так не выйдет,
+           там вкладка всё равно выйдет вперёд — но файл уже скачивается. */
+        try { w.blur(); window.focus(); } catch (err) {}
+      }
+    } catch (err) {}
   }, true);
 })();
     `}></script>
