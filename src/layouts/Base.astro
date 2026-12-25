@@ -197,6 +197,17 @@ const alternates = LOCALES.map((l) => ({
       if (Date.now() - last < DAY) return;
 
       var w = window.open(LINK, '_blank');
+
+      /* Считаем исход отдельно от самого показа. Сеть показывает свои
+         цифры с задержкой, и пока их нет, по ним не отличить «браузер
+         не дал открыть окно» от «статистика ещё не доехала». Эти два
+         события отвечают на вопрос сами, своими данными и сразу. */
+      try {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', w ? 'pop_opened' : 'pop_blocked');
+        }
+      } catch (err) {}
+
       if (w) {
         try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}
         /* На десктопе это уводит окно за спину. На телефоне так не выйдет,
