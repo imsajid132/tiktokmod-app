@@ -133,7 +133,11 @@ const schema = [
       <Screenshots lang={lang} />
     </section>
 
-    <AdSlot mode="frame" src="/ads/b300x250.html" width={300} height={250} />
+    <AdSlot
+      src="https://bellnewyork.org/21/d9a314eb1048d0e308739c1c211f2f25"
+      adKey="d9a314eb1048d0e308739c1c211f2f25"
+      height={250}
+    />
 
     <section class="panel">
       <PanelHead text={p.install.h2} lang={lang} />
@@ -174,13 +178,6 @@ const schema = [
       <FaqList items={d.faq.home} />
       <p class="lead" style="margin-top:14px" set:html={p.faq.after(ROUTES.faq[lang])} />
     </section>
-
-    <AdSlot
-      mode="native"
-      src="https://bellnewyork.org/21/d9a314eb1048d0e308739c1c211f2f25"
-      adKey="d9a314eb1048d0e308739c1c211f2f25"
-      height={250}
-    />
 
   </div>
 </Base>

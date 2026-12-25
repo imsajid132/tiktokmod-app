@@ -10,50 +10,33 @@
    3. Если блок ничего не показал, он убирает себя. Пустая рамка на тёмной
       странице выглядит поломкой, а поломку читатель запоминает.
 
-   mode="frame" — баннер Adsterra с atOptions. Такой скрипт объявляет
-   глобальную переменную и может вызвать document.write, поэтому живёт в
-   отдельном документе. Документ настоящий, на нашем домене (public/ads/),
-   а не srcdoc: внутри srcdoc адрес страницы — about:srcdoc, сеть не видит
-   сайт и не подставляет рекламу.
-
-   mode="native" — нативный блок: он сам заполняет свой контейнер и
-   document.write не использует, поэтому работает прямо на странице.
-   Его подгружает общий скрипт в Base.astro по data-ad-src. */
+   Здесь только нативный блок, и это решение, а не упущение. Баннер
+   Adsterra с atOptions сюда не годится: он пишет в документ через
+   document.write и отказывается рисоваться во вложенном фрейме, так что
+   ему нужен синхронный скрипт посреди страницы. Такой скрипт задерживает
+   отрисовку всего, что ниже, а скоростью этот сайт и держится в выдаче.
+   Нативный блок сам заполняет свой контейнер, document.write не трогает
+   и грузится лениво. */
 
 interface Props {
-  mode: 'frame' | 'native';
-  /** frame: путь к документу-рамке. native: адрес скрипта Adsterra */
+  /** Адрес скрипта Adsterra */
   src: string;
-  /** native: ключ блока, он же id контейнера */
-  adKey?: string;
-  width?: number;
+  /** Ключ блока, он же id контейнера */
+  adKey: string;
   /** Сколько места держим под блок, в пикселях */
   height: number;
 }
 
-const { mode, src, adKey, width = 300, height } = Astro.props;
+const { src, adKey, height } = Astro.props;
 ---
 
 {/* aria-hidden здесь нет намеренно: внутри фрейм, в него можно попасть
     клавиатурой, а спрятанный от скринридера блок с фокусируемым
     содержимым — ловушка для того, кто ходит по странице с клавиатуры. */}
 <div class="ad" style={`min-height:${height}px`} data-ad-watch>
-  {mode === 'frame' ? (
-    <iframe
-      class="ad__frame"
-      src={src}
-      width={width}
-      height={height}
-      loading="lazy"
-      scrolling="no"
-      frameborder="0"
-      title="ad"
-    ></iframe>
-  ) : (
-    <div class="ad__native" data-ad-src={src}>
+  <div class="ad__native" data-ad-src={src}>
       <div id={`container-${adKey}`}></div>
     </div>
-  )}
 </div>
 
 <style>
@@ -67,14 +50,6 @@ const { mode, src, adKey, width = 300, height } = Astro.props;
 
   /* Блок, который ничего не показал, перестаёт занимать место. */
   .ad[hidden] { display: none; }
-
-  .ad__frame {
-    display: block;
-    border: 0;
-    max-width: 100%;
-    /* Пока баннер не пришёл, рамка цвета страницы, а не белая. */
-    background: var(--panel, #13151a);
-  }
 
   .ad__native {
     width: 100%;
