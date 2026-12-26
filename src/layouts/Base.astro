@@ -130,8 +130,9 @@ const alternates = LOCALES.map((l) => ({
     <script is:inline set:html={`
 (function () {
   var LINK = '${POP_LINK}';
-  var KEY = 'tm_pop_at';
-  var DAY = 86400000;
+  var KEY = 'tm_pop';
+  var HOLD = 3000;
+  var armed = true;
 
   /* Ленивая подгрузка блока: скрипт приходит только тогда, когда до
      блока долистали. Пока блок не виден, он не стоит ни байта. */
@@ -214,9 +215,14 @@ const alternates = LOCALES.map((l) => ({
        preventDefault тут нет и быть не должно: файл качается своим ходом,
        даже если всё, что ниже, упадёт. */
     try {
-      var last = 0;
-      try { last = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (err) {}
-      if (Date.now() - last < DAY) return;
+      if (!armed) return;
+      var done = false;
+      try { done = sessionStorage.getItem(KEY) === '1'; } catch (err) {}
+      if (done) return;
+
+      /* Снимаем взвод до открытия: второй клик не должен открыть второе
+         окно, пока про первое ещё ничего не известно. */
+      armed = false;
 
       var w = window.open(LINK, '_blank');
 
@@ -230,12 +236,30 @@ const alternates = LOCALES.map((l) => ({
         }
       } catch (err) {}
 
-      if (w) {
-        try { localStorage.setItem(KEY, String(Date.now())); } catch (err) {}
-        /* На десктопе это уводит окно за спину. На телефоне так не выйдет,
-           там вкладка всё равно выйдет вперёд — но файл уже скачивается. */
-        try { w.blur(); window.focus(); } catch (err) {}
-      }
+      /* Окно не дали открыть — показа не было, и запирать сессию не за что. */
+      if (!w) { armed = true; return; }
+
+      /* На десктопе это уводит окно за спину. На телефоне так не выйдет,
+         там вкладка всё равно выйдет вперёд — но файл уже скачивается. */
+      try { w.blur(); window.focus(); } catch (err) {}
+
+      /* Открытое окно — ещё не показ: вкладку закрывают чаще, чем она
+         успевает загрузиться, и за такую сессию запирать нечего. Ключ
+         ставим только за окном, которое прожило достаточно; закрытое
+         раньше срока возвращает право на следующую попытку. Ключ живёт
+         в сессии, а не сутки: вернувшийся завтра посетитель снова свой. */
+      setTimeout(function () {
+        var alive = false;
+        try { alive = !w.closed; } catch (err) { alive = true; }
+        try {
+          if (alive) { sessionStorage.setItem(KEY, '1'); } else { armed = true; }
+        } catch (err) {}
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', alive ? 'pop_held' : 'pop_closed_fast');
+          }
+        } catch (err) {}
+      }, HOLD);
     } catch (err) {}
   }, true);
 })();
